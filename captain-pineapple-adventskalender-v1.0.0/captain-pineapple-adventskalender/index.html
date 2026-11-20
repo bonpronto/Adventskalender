@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Captain Pineapple Adventskalender</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1020;--card:#151c33;--card2:#1d2646;--txt:#eef1ff;--mute:#9aa4c7;--gold:#ffcc4d;--red:#e5484d;--green:#3dd68c;}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(1200px 600px at 50% -10%,#1b2750,var(--bg));color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+header{position:relative;z-index:1;text-align:center;padding:36px 16px 12px}
+h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,5vw,48px)}
+h1 span{color:var(--gold)}
+.sub{color:var(--mute);margin-top:6px}
+.prog{font-family:'JetBrains Mono',monospace;color:var(--gold);margin-top:10px;font-size:14px}
+main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.door{aspect-ratio:1;border-radius:14px;border:1px solid #2b3766;background:linear-gradient(145deg,var(--card2),var(--card));color:var(--txt);cursor:pointer;position:relative;font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;transition:transform .2s,box-shadow .2s;display:flex;align-items:center;justify-content:center}
+.door:hover:not(.locked){transform:translateY(-4px) rotate(-1deg);box-shadow:0 10px 24px #0008}
+.door small{position:absolute;bottom:8px;font:600 11px 'JetBrains Mono',monospace;color:var(--mute)}
+.door.locked{opacity:.45;cursor:not-allowed}
+.door.locked::after{content:"🔒";position:absolute;top:8px;right:10px;font-size:14px}
+.door.seen{border-color:var(--green)}
+.door.seen::after{content:"✓";position:absolute;top:6px;right:10px;font-size:16px;color:var(--green)}
+.door.today{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 22px #ffcc4d55}
+.door.open{background:linear-gradient(145deg,#2a3568,#1d2646)}
+dialog{border:1px solid #2b3766;border-radius:16px;background:var(--card);color:var(--txt);width:min(900px,95vw);padding:0;overflow:hidden}
+dialog::backdrop{background:#000b}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-family:'Space Grotesk',sans-serif;font-weight:700}
+.dh button,.dl a{background:var(--card2);border:1px solid #2b3766;color:var(--txt);border-radius:8px;padding:6px 12px;cursor:pointer;text-decoration:none;font:600 13px 'Plus Jakarta Sans',sans-serif}
+.ratio{aspect-ratio:16/9;background:#000}
+.ratio iframe,.ratio #player{width:100%;height:100%;border:0}
+.dl{padding:12px 16px;display:flex;gap:10px;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px}
+footer{position:relative;z-index:1;text-align:center;color:var(--mute);font:12px 'JetBrains Mono',monospace;padding:28px 0 40px}
+.badge{background:var(--gold);color:#111;border-radius:6px;padding:2px 8px;font:700 11px "JetBrains Mono",monospace;margin-left:8px}
+.cle{margin:14px 0}.cle h3{font-family:"Space Grotesk",sans-serif}.cle ul{margin:6px 0 0 18px;color:var(--mute)}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<header>
+  <h1>🎄 Captain <span>Pineapple</span></h1>
+  <p class="sub">Der 24-teilige Weihnachtsfilm von Herr Bergmann</p>
+  <p class="prog" id="prog"></p>
+</header>
+<main id="grid"></main>
+<footer>Traumbild Studios · Adventskalender <span id="ver2"></span> · <a href="#" id="clBtn" style="color:inherit">Changelog</a></footer>
+
+<dialog id="dlg">
+  <div class="dh"><span id="dt"></span><button id="close">Schließen ✕</button></div>
+  <div class="ratio"><div id="player"></div>
+    <div id="fb" style="display:none;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px">
+      <div style="font-size:48px">🎬</div>
+      <div>Dein Türchen ist offen!</div>
+      <a id="big" target="_blank" rel="noopener" style="background:var(--gold);color:#111;padding:12px 22px;border-radius:10px;font:700 16px 'Space Grotesk',sans-serif;text-decoration:none">▶ Video auf YouTube ansehen</a>
+    </div></div>
+  <div class="dl"><span id="hint">Läuft das Video nicht (z. B. Fehler 153)? Dann direkt auf YouTube öffnen.</span><a id="yt" target="_blank" rel="noopener">Auf YouTube ansehen ↗</a></div>
+</dialog>
+
+
+<dialog id="cl"><div class="dh"><span>🎄 Was ist neu?</span><button id="clClose">Schließen ✕</button></div><div id="clBody" style="padding:4px 20px 20px;max-height:60vh;overflow:auto"></div></dialog>
+<script>
+const APP={version:"1.0.0",playlist:"PL4DfrYdWSbL8MJuJfXuctmmq2_2RvdSPq",year:2026};
+
+// Speicher (nur Komfort, Seite funktioniert auch ohne)
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let seen=store.get('seen',[]);
+const ALLOW_PAST=false; // false = nur das Türchen des heutigen Tages lässt sich öffnen
+
+function today(){
+  const n=new Date();
+  return (n.getFullYear()===APP.year&&n.getMonth()===11)?n.getDate():0;
+}
+function isOpen(d){const t=today();return ALLOW_PAST?d<=t:d===t}
+
+function render(){
+  const g=document.getElementById('grid');g.innerHTML='';
+  const t=today();
+  for(let d=1;d<=24;d++){
+    const b=document.createElement('button');
+    b.className='door'+(isOpen(d)?'':' locked')+(seen.includes(d)?' seen':'')+(d===t?' today':'');
+    b.innerHTML=d+'<small>'+(isOpen(d)?'Heute!':(t>0&&d<t?'vorbei':d+'. Dez'))+'</small>';
+    b.onclick=()=>openDoor(d);
+    g.appendChild(b);
+  }
+  document.getElementById('prog').textContent=t===0?'Der Kalender startet am 1. Dezember 🎅':seen.length+' / 24 gesehen';
+}
+
+// YouTube IFrame API: Playlist, Teil n = index n-1 (kein Video-ID nötig)
+let player=null,pending=null;
+// Lokal (file://) verweigert YouTube das Einbetten (Fehler 153) -> dort direkt auf YouTube öffnen.
+// Über http(s) (z. B. GitHub Pages / App Store) läuft das eingebettete Video.
+const TRY_EMBED=true;  // true = Video im Kalender einbetten (klappt nur auf manchen Geräten/Webadressen)
+const CAN_EMBED=TRY_EMBED&&location.protocol!=='file:';
+if(CAN_EMBED){const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);}
+window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('player',{width:'100%',height:'100%',playerVars:{rel:0,playsinline:1},events:{onReady:()=>{if(pending!==null){load(pending);pending=null}}}})};
+function load(d){player.loadPlaylist({list:APP.playlist,listType:'playlist',index:d-1,startSeconds:0})}
+
+const dlg=document.getElementById('dlg');
+function openDoor(d){
+  if(!isOpen(d)){const t=today();alert(t>0&&d<t?'Dieses Türchen war am '+d+'. Dezember dran.':'Dieses Türchen öffnet sich am '+d+'. Dezember 🎅');return}
+  const url='https://www.youtube.com/watch?list='+APP.playlist+'&index='+d;
+  document.getElementById('dt').textContent='Türchen '+d+' – Captain Pineapple, Teil '+d;
+  document.getElementById('yt').href=url;
+  document.getElementById('big').href=url;
+  document.getElementById('fb').style.display=CAN_EMBED?'none':'flex';
+  document.getElementById('player').style.display=CAN_EMBED?'block':'none';
+  document.getElementById('hint').textContent=CAN_EMBED?'Läuft das Video nicht? Dann direkt auf YouTube öffnen.':'Das Video öffnet sich in einem neuen Tab auf YouTube.';
+  dlg.showModal();
+  if(CAN_EMBED){if(player&&player.loadPlaylist)load(d);else pending=d;}
+  if(!seen.includes(d)){seen.push(d);store.set('seen',seen);render()}
+}
+function stop(){try{player&&player.stopVideo()}catch(e){}}
+document.getElementById('close').onclick=()=>dlg.close();
+dlg.addEventListener('close',stop);
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+// Version + Changelog aus app.json (einzige Quelle). Fallback, falls per file:// nicht lesbar.
+function showCL(list){
+  const sec=[['neu','🆕 Neu'],['fix','🐛 Fix'],['geaendert','🔄 Geändert']];
+  document.getElementById('clBody').innerHTML=list.map((e,i)=>'<div class="cle"><h3>v'+e.version+(i===0?'<span class="badge">Neueste</span>':'')+'</h3>'+
+    sec.filter(([k])=>e[k]&&e[k].length).map(([k,t])=>'<b>'+t+'</b><ul>'+e[k].map(x=>'<li>'+x+'</li>').join('')+'</ul>').join('')+'</div>').join('');
+  document.getElementById('cl').showModal();
+}
+let CHANGELOG=null;
+fetch('app.json').then(r=>r.json()).then(a=>{
+  APP.version=a.version;CHANGELOG=a.changelog;
+  document.getElementById('ver2').textContent='v'+a.version;
+  if(store.get('lastVersion',null)!==a.version){showCL(a.changelog);store.set('lastVersion',a.version)}
+}).catch(()=>{document.getElementById('ver2').textContent='v'+APP.version});
+document.getElementById('clBtn').onclick=e=>{e.preventDefault();if(CHANGELOG)showCL(CHANGELOG)};
+document.getElementById('clClose').onclick=()=>document.getElementById('cl').close();
+render();
+
+// Schnee
+const c=document.getElementById('snow'),x=c.getContext('2d');let W,H,f=[];
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
+for(let i=0;i<90;i++)f.push({x:Math.random()*2000,y:Math.random()*1200,r:Math.random()*2.2+.6,s:Math.random()*.8+.3,d:Math.random()*6});
+(function loop(){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.8)';
+ f.forEach(p=>{p.y+=p.s;p.x+=Math.sin(p.d+=.01)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}x.beginPath();x.arc(p.x%W,p.y,p.r,0,7);x.fill()});
+ requestAnimationFrame(loop)})();
+</script>
+</body>
+</html>
