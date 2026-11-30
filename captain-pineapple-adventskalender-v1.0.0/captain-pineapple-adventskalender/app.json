@@ -1,13 +1,21 @@
 {
   "id": "captain-pineapple-adventskalender",
   "name": "Captain Pineapple Adventskalender",
-  "beschreibung": "Adventskalender mit dem 24-teiligen Weihnachtsfilm von Herr Bergmann – jeden Tag ein Türchen, ein Video.",
-  "version": "1.0.0",
+  "beschreibung": "Inoffizieller Fan-Adventskalender mit dem 24-teiligen Weihnachtsfilm „Captain Pineapple“ von Herr Bergmann – jeden Tag ein Türchen, ein Video.",
+  "version": "1.0.1",
   "icon": "🎄",
   "changelog": [
     {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "neueste": true,
+      "neu": [
+        "Hinweis „Inoffizieller Fan-Kalender“ im Footer und unter dem Titel",
+        "Link zur Original-Playlist auf YouTube"
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "neueste": false,
       "neu": [
         "Adventskalender mit dem 24-teiligen Weihnachtsfilm „Captain Pineapple“ von Herr Bergmann",
         "24 Türchen, jeden Tag öffnet sich nur das Türchen des aktuellen Tages (1.–24. Dezember)",
