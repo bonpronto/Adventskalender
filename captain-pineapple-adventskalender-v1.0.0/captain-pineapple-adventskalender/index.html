@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Captain Pineapple Adventskalender</title>
+<title>Captain Pineapple Adventskalender – Fan-Kalender</title>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b1020;--card:#151c33;--card2:#1d2646;--txt:#eef1ff;--mute:#9aa4c7;--gold:#ffcc4d;--red:#e5484d;--green:#3dd68c;}
@@ -41,11 +41,15 @@ footer{position:relative;z-index:1;text-align:center;color:var(--mute);font:12px
 <canvas id="snow"></canvas>
 <header>
   <h1>🎄 Captain <span>Pineapple</span></h1>
-  <p class="sub">Der 24-teilige Weihnachtsfilm von Herr Bergmann</p>
+  <p class="sub">Ein Fan-Kalender zum 24-teiligen Weihnachtsfilm von Herr Bergmann</p>
   <p class="prog" id="prog"></p>
 </header>
 <main id="grid"></main>
-<footer>Traumbild Studios · Adventskalender <span id="ver2"></span> · <a href="#" id="clBtn" style="color:inherit">Changelog</a></footer>
+<footer>
+  <div style="max-width:620px;margin:0 auto 10px;line-height:1.6">Inoffizieller Fan-Kalender – nicht von Herr Bergmann oder seinem Management und nicht mit ihnen verbunden. Alle Videos gehören Herr Bergmann und laufen über den offiziellen YouTube-Player.</div>
+  <a href="https://www.youtube.com/playlist?list=PL4DfrYdWSbL8MJuJfXuctmmq2_2RvdSPq" target="_blank" rel="noopener" style="color:var(--gold)">Zur Original-Playlist auf YouTube ↗</a>
+  <div style="margin-top:10px">Traumbild Studios · Adventskalender <span id="ver2"></span> · <a href="#" id="clBtn" style="color:inherit">Changelog</a></div>
+</footer>
 
 <dialog id="dlg">
   <div class="dh"><span id="dt"></span><button id="close">Schließen ✕</button></div>
@@ -61,7 +65,7 @@ footer{position:relative;z-index:1;text-align:center;color:var(--mute);font:12px
 
 <dialog id="cl"><div class="dh"><span>🎄 Was ist neu?</span><button id="clClose">Schließen ✕</button></div><div id="clBody" style="padding:4px 20px 20px;max-height:60vh;overflow:auto"></div></dialog>
 <script>
-const APP={version:"1.0.0",playlist:"PL4DfrYdWSbL8MJuJfXuctmmq2_2RvdSPq",year:2026};
+const APP={version:"1.0.1",playlist:"PL4DfrYdWSbL8MJuJfXuctmmq2_2RvdSPq",year:2026};
 
 // Speicher (nur Komfort, Seite funktioniert auch ohne)
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
